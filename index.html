@@ -1321,7 +1321,7 @@
 </aside>
 
 <!-- 彩蛋：三连点服主头像后弹出（可摸头、可拖拽吸附） -->
-<div id="catEgg" role="button" tabindex="0" aria-label="摸摸或拖动小柿猫娘" title="摸摸看，也可以拖走">
+<div id="catEgg" role="button" tabindex="0" aria-label="摸摸或拖动小柿猫娘" title="摸摸看（">
   <div class="cat-bubble" aria-live="polite"></div>
   <div class="cat-pop">
     <div class="cat-sway">
@@ -1535,7 +1535,7 @@ const SITE = {
       box.classList.toggle('offline', !res.online);
       txt.innerHTML = res.online
         ? '<b>服务器运行中</b>' + (res.players === null ? '' : ' · 在线 ' + res.players + ' 人')
-        : '<b>服务器当前离线</b> · 可能正在维护';
+        : '<b>服务器当前离线</b> · 可能正在维护（网页可能会出错，请以实际游戏状态为标准）';
     }
     function refresh() {
       if (inflight) return inflight;
