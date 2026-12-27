@@ -23,14 +23,6 @@
 <link rel="preconnect" href="https://api.mcsrvstat.us" crossorigin />
 <link rel="dns-prefetch" href="https://api.mcstatus.io" />
 <script>document.documentElement.classList.add('js');</script>
-<!--
-  图片源配置 —— 换图床只改下面 IMG_BASE 一行。
-  候选人：
-    ''                                                                    → 同源 GitHub Pages（现状，最慢）
-    'https://cdn.jsdelivr.net/gh/XiaoshiEstrella/mc-site@main/assets/img/'  → 零成本止血
-    'https://img.xiaoshicraft.cn/assets/img/'                                → R2 / 备案后的 OSS+CDN
-  约定：所有图床都保留 assets/img/ 这一层路径，兜底逻辑才成立。
--->
 <script>
 (function () {
   var IMG_BASE = 'https://cdn.jsdelivr.net/gh/XiaoshiEstrella/mc-site@main/assets/img/';
@@ -496,6 +488,106 @@
   .member .note{ font-size:13px; color:var(--ink-2); margin-top:3px; }
   .member .page{ display:inline-flex; align-items:center; gap:5px; margin-top:7px; font-size:12.5px; font-weight:800; }
   .member .page svg{ width:12px; height:12px; }
+  .member img.owner-avatar{
+    cursor:pointer; user-select:none; -webkit-user-select:none;
+    -webkit-user-drag:none; touch-action:manipulation;
+  }
+  .member img.owner-avatar.tap{ animation:ownerTap .26s cubic-bezier(.22,1.3,.36,1); }
+  @keyframes ownerTap{
+    0%,100%{ transform:scale(1); }
+    45%{ transform:scale(.9) rotate(-4deg); }
+    75%{ transform:scale(1.05) rotate(2deg); }
+  }
+
+  /* ===================== 彩蛋：小柿猫娘 Q 版 ===================== */
+  #catEgg{
+    position:fixed; left:0; top:0; z-index:90;
+    width:clamp(148px, 16vw, 210px); visibility:hidden; opacity:0; pointer-events:none;
+    cursor:grab; touch-action:none; user-select:none; -webkit-user-select:none;
+    -webkit-tap-highlight-color:transparent;
+  }
+  #catEgg.show,#catEgg.hide{ visibility:visible; opacity:1; will-change:transform; }
+  #catEgg.show{ pointer-events:auto; }
+  #catEgg.dragging{ cursor:grabbing; transition:none !important; }
+  #catEgg.snapping{
+    transition:transform .52s cubic-bezier(.22,1.25,.36,1);
+  }
+  #catEgg .cat-pop{
+    position:relative; z-index:0; transform-origin:50% 100%;
+  }
+  /* 地面阴影用静态渐变代替 filter:drop-shadow，避免逐帧重绘滤波导致卡顿 */
+  #catEgg .cat-pop::after{
+    content:""; position:absolute; left:12%; right:12%; bottom:-2%; height:16%;
+    background:radial-gradient(ellipse at center, rgba(0,0,0,.38), transparent 72%);
+    pointer-events:none; z-index:-1;
+  }
+  #catEgg.show .cat-pop{ animation:catPop .95s cubic-bezier(.22,1.2,.36,1) both; }
+  #catEgg.hide .cat-pop{ animation:catHide .34s ease-in both; }
+  #catEgg .cat-sway{
+    transform-origin:50% 100%;
+    animation:catSway 3.8s ease-in-out infinite;
+  }
+  #catEgg .cat-bounce{
+    transform-origin:50% 100%;
+    transition:transform .18s cubic-bezier(.22,1.2,.36,1);
+  }
+  #catEgg .cat-bounce.squish{ animation:catSquish .42s cubic-bezier(.25,.9,.3,1) both; }
+  /* 拖拽期间保持轻微压缩，停止左右晃动，直到释放 */
+  #catEgg.dragging .cat-sway{ animation:none; transform:none; }
+  #catEgg.dragging .cat-bounce{ animation:none; transform:scale(1.07,.92); transition:none; }
+  #catEgg img{ display:block; width:100%; height:auto; }
+  /* 摸头台词气泡：跟随角色，不随晃动/压缩变形 */
+  #catEgg .cat-bubble{
+    position:absolute; bottom:calc(100% - 6px); left:0; z-index:2;
+    width:max-content; max-width:min(240px, calc(100vw - 32px));
+    padding:9px 12px; border-radius:12px;
+    background:var(--surface-2); border:1px solid var(--line-strong);
+    box-shadow:var(--shadow-lg); color:var(--ink);
+    font-size:12.5px; font-weight:700; line-height:1.55;
+    opacity:0; visibility:hidden; pointer-events:none;
+    transform:translateY(8px) scale(.9); transform-origin:20% 100%;
+    transition:opacity .2s ease, transform .28s cubic-bezier(.22,1.3,.36,1);
+  }
+  #catEgg .cat-bubble.show{ opacity:1; visibility:visible; transform:translateY(0) scale(1); }
+  #catEgg .cat-bubble p{ margin:0; }
+  #catEgg .cat-bubble p + p{ margin-top:3px; color:var(--ink-2); font-weight:600; }
+  #catEgg .cat-bubble::after{
+    content:""; position:absolute; bottom:-7px; left:24px; width:12px; height:12px;
+    background:var(--surface-2); border-right:1px solid var(--line-strong);
+    border-bottom:1px solid var(--line-strong); transform:rotate(45deg);
+  }
+  #catEgg.side-right .cat-bubble{ left:auto; right:0; transform-origin:80% 100%; }
+  #catEgg.side-right .cat-bubble::after{ left:auto; right:24px; }
+  @keyframes catPop{
+    0%  { opacity:0; transform:translateY(54px) scale(.18,.12) rotate(-9deg); }
+    26% { opacity:1; transform:translateY(-16px) scale(1.16,.86) rotate(3.5deg); }
+    46% { transform:translateY(5px) scale(.92,1.10) rotate(-2deg); }
+    66% { transform:translateY(-4px) scale(1.04,.97) rotate(1deg); }
+    84% { transform:translateY(1px) scale(.98,1.02) rotate(0deg); }
+    100%{ opacity:1; transform:translateY(0) scale(1,1) rotate(0deg); }
+  }
+  @keyframes catHide{
+    0%  { opacity:1; transform:scale(1,1) translateY(0); }
+    40% { opacity:1; transform:scale(1.10,.88) translateY(4px); }
+    100%{ opacity:0; transform:scale(.15,.10) translateY(46px); }
+  }
+  @keyframes catSway{
+    0%,100%{ transform:rotate(-3.2deg) translateX(-3px); }
+    50%    { transform:rotate(3.2deg) translateX(3px); }
+  }
+  @keyframes catSquish{
+    0%  { transform:scale(1,1) translateY(0); }
+    24% { transform:scale(1.07,.91) translateY(3%); }
+    52% { transform:scale(.97,1.04) translateY(-3%); }
+    76% { transform:scale(1.01,.99) translateY(0); }
+    100%{ transform:scale(1,1) translateY(0); }
+  }
+  @media (max-width:620px){ #catEgg{ width:clamp(132px, 35vw, 176px); } }
+  @media (prefers-reduced-motion:reduce){
+    #catEgg.show .cat-pop,#catEgg.hide .cat-pop,.member img.owner-avatar.tap{ animation:none; }
+    #catEgg .cat-sway{ animation:none; }
+    #catEgg.snapping{ transition:none; }
+  }
 
   /* ===================== 赞助名单 ===================== */
   .sponsor{
@@ -904,11 +996,11 @@
           <div class="pack-head">
             <div>
               <div class="v">整合包 / MRPACK</div>
-              <h3 id="packVersion">v1.1.1</h3>
+              <h3 id="packVersion">v1.1.2</h3>
               <div class="chip-row" style="margin-top:9px;">
                 <span class="chip green">Minecraft 1.21.1</span>
                 <span class="chip purple">NeoForge</span>
-                <span class="chip" id="packDate">更新于 2026/12/20</span>
+                <span class="chip" id="packDate">更新于 2026/12/27</span>
               </div>
             </div>
             <div class="pack-actions">
@@ -990,19 +1082,13 @@
           <p>常用指令和设置，具体以服内实际为准</p>
         </div>
 
-        <!-- TODO: 恢复服内指南内容 —— 逐块取消下方注释即可恢复目录、4 个折叠条目（皮肤设置 / 领地保护 / PvP 开关 / 连锁破坏）及其全部指令说明。
-             注：原内容自带 01–04 小注释行，HTML 注释不可嵌套，故保留小注释行原位、按块分别包裹。 -->
-        <!--
         <div class="toc reveal">
           <a href="#guide-skin"><span class="no">01</span>皮肤设置</a>
           <a href="#guide-claim"><span class="no">02</span>领地保护</a>
           <a href="#guide-pvp"><span class="no">03</span>PvP 开关</a>
           <a href="#guide-chain"><span class="no">04</span>连锁破坏</a>
         </div>
-        -->
 
-        <!-- 01 皮肤 -->
-        <!--
         <div class="card card-pad topic reveal" id="guide-skin">
           <div class="topic-head"><span class="no">01</span><h3>皮肤设置</h3><span class="tag-mini">SkinRestorer</span></div>
           <div class="two-col">
@@ -1033,19 +1119,16 @@
             </div>
           </div>
         </div>
-        -->
 
-        <!-- 02 领地保护 -->
-        <!--
         <div class="card card-pad topic reveal" id="guide-claim">
           <div class="topic-head"><span class="no">02</span><h3>领地保护</h3><span class="tag-mini">建筑安全</span></div>
           <div class="two-col">
             <div>
               <ol class="steps">
-                <li>站在想要圈占的<b>区块</b>上。</li>
-                <li>按 <kbd>'</kbd> 键（分号 <kbd>;</kbd> 右边那个引号键）查看当前区块。</li>
-                <li>确认范围后按提示点击<b>圈占</b>完成圈地。</li>
-                <li>需要扩大就走到下一区块再圈一次，领地会连起来。</li>
+                <li>打开FTB区块地图（按键请自行设置）或带有联动附属的Xearo地图。</li>
+                <li>FTB地图中按<kbd>C</kbd>进入<b>区块管理</b>模式。Xearo可选择右键区块。</li>
+                <li>FTB地图左键<b>圈占</b>，右键<b>取消</b>，完成圈地。Xearo在右键下拉框有。</li>
+                <li>需要扩大就再圈下个区块，领地会连起来。</li>
               </ol>
             </div>
             <div class="note warn" style="margin-top:0;">
@@ -1059,10 +1142,7 @@
             </div>
           </div>
         </div>
-        -->
 
-        <!-- 03 PvP -->
-        <!--
         <div class="card card-pad topic reveal" id="guide-pvp">
           <div class="topic-head"><span class="no">03</span><h3>PvP 开关</h3><span class="tag-mini">双向生效</span></div>
           <div class="two-col">
@@ -1085,10 +1165,7 @@
             </div>
           </div>
         </div>
-        -->
 
-        <!-- 04 连锁破坏 -->
-        <!--
         <div class="card card-pad topic reveal" id="guide-chain">
           <div class="topic-head"><span class="no">04</span><h3>连锁破坏</h3><span class="tag-mini">单次 ≤ 64</span></div>
           <div class="two-col">
@@ -1110,9 +1187,7 @@
             </div>
           </div>
         </div>
-        -->
 
-        <!--
         <div class="note reveal" style="margin-top:14px;">
           <div class="h"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg>还有更多模组</div>
           <ul>
@@ -1121,9 +1196,6 @@
             <li>也可以自己查，看模组百科或视频教程也行。</li>
           </ul>
         </div>
-        -->
-        <!-- 改动2：服内指南施工中占位（正文样式沿用 .wip） -->
-        <p class="wip">迁移新服不久，正等待施工</p>
       </section>
 
       <!-- 管理团队 -->
@@ -1248,6 +1320,18 @@
   <a class="btn primary sm nc-btn" href="https://pan.baidu.com/s/1Mho7AwFr1lFxwDfIr8a1VQ?pwd=xish" target="_blank" rel="noopener">下载纪念存档</a>
 </aside>
 
+<!-- 彩蛋：三连点服主头像后弹出（可摸头、可拖拽吸附） -->
+<div id="catEgg" role="button" tabindex="0" aria-label="摸摸或拖动小柿猫娘" title="摸摸看，也可以拖走">
+  <div class="cat-bubble" aria-live="polite"></div>
+  <div class="cat-pop">
+    <div class="cat-sway">
+      <div class="cat-bounce">
+        <img src="assets/img/team/xiaoshi-cat-maid.webp" alt="小柿猫娘 Q 版" width="560" height="561" draggable="false" decoding="async">
+      </div>
+    </div>
+  </div>
+</div>
+
 <script>
 /* ============================================================================
    ① 站点配置：改这里就够了
@@ -1267,7 +1351,8 @@ const SITE = {
      新的排前面；第一条用于页面顶部，全部用于「历史版本」弹窗 */
   pack: {
     archive: [
-      { version: 'v1.1.0', date: '2026/12/20', url: 'https://xiaoshifiles.oss-cn-hangzhou.aliyuncs.com/%E8%80%81%E7%89%A7%E6%9F%BF%E6%9C%8D%E5%8A%A1%E5%99%A8v1.1.1.mrpack' },
+      { version: 'v1.1.2', date: '2026/12/27', url: 'https://xiaoshifiles.oss-cn-hangzhou.aliyuncs.com/%E8%80%81%E7%89%A7%E6%9F%BF%E6%9C%8D%E5%8A%A1%E5%99%A8v1.1.2.mrpack' },
+      { version: 'v1.1.1', date: '2026/12/20', url: 'https://xiaoshifiles.oss-cn-hangzhou.aliyuncs.com/%E8%80%81%E7%89%A7%E6%9F%BF%E6%9C%8D%E5%8A%A1%E5%99%A8v1.1.1.mrpack' },
       { version: 'v1.1.0', date: '2026/12/6', url: 'https://xiaoshifiles.oss-cn-hangzhou.aliyuncs.com/%E8%80%81%E7%89%A7%E6%9F%BF%E6%9C%8D%E5%8A%A1%E5%99%A8v1.1.0.mrpack' },
       { version: 'v1.0.0', date: '2026/11/29', url: 'https://xiaoshifiles.oss-cn-hangzhou.aliyuncs.com/%E6%96%B0%E8%80%81%E7%89%A7%E6%9F%BF%E6%9C%8D%E5%8A%A1%E5%99%A8v1.0.0.mrpack' },
       { version: 'v1.4.5_fix', date: '2026/10/31', url: 'https://xiaoshifiles.oss-cn-hangzhou.aliyuncs.com/%E5%B0%8F%E6%9F%BF%E6%95%B4%E5%90%88%E5%8C%85v1.4.5_fix.mrpack' }
@@ -1344,6 +1429,34 @@ const SITE = {
       { name: 'Don_Quixote',      amount: 8 },
       { name: 'wy198929',      amount: 8 }
       /* 加人：在上一行末尾补逗号再追加 { name: 'xxx', amount: 5 } */
+    ]
+  },
+
+  /* ---------------- 小柿猫娘彩蛋 ----------------
+     lines:     摸头时随机抽取的台词池（直接增删改即可）
+     chance:    摸头弹出气泡的概率 0~1
+     minLines / maxLines: 每次随机显示几句台词
+     duration:  气泡停留时间（毫秒）
+     bottomGap: 吸附后距视口底边距离（负数表示略微下探，默认比旧位置更低）
+     tapWindow: 连续点击头像的判定窗口（毫秒） */
+  catEgg: {
+    chance: 0.55,
+    minLines: 1,
+    maxLines: 2,
+    duration: 2800,
+    bottomGap: -4,
+    tapWindow: 2000,
+    lines: [
+      '喵～别戳啦，会痒的！',
+      '服主大人今天也辛苦啦～',
+      '再摸一下就…就喵一声哦！',
+      '服务器还开着吗？我去看看～',
+      '耶！又被发现啦～',
+      '唔…尾巴要翘起来了！',
+      '要来一起盖房子吗？',
+      '摸头许可，每日一次！',
+      '喵呜～这个声音超可爱的吧！',
+      '别拖我啦，会晕喵～'
     ]
   }
 };
@@ -1523,8 +1636,9 @@ const SITE = {
         ? '<a class="page" href="' + m.page + '" target="_blank" rel="noopener">' + esc(m.pageLabel || '个人主页') +
           '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg></a>'
         : '';
+      const avatarCls = m.name === '小柿Estrella' ? ' class="owner-avatar"' : '';
       return '<article class="member">' +
-        '<img src="' + m.avatar + '" alt="' + esc(m.name) + '" width="58" height="58" loading="lazy" decoding="async">' +
+        '<img' + avatarCls + ' src="' + m.avatar + '" alt="' + esc(m.name) + '" width="58" height="58" loading="lazy" decoding="async" draggable="false">' +
         '<div>' +
           '<div class="name"><h3>' + esc(m.name) + '</h3><span class="' + roleCls + '">' + esc(m.role) + '</span></div>' +
           '<p class="note">' + esc(m.note) + '</p>' + link +
@@ -1785,6 +1899,179 @@ const SITE = {
       });
     }, { rootMargin: '0px 0px -4% 0px', threshold: 0.04 });
     els.forEach((e) => io.observe(e));
+  })();
+
+  /* ---------- 彩蛋：连点服主头像三下，召唤/收回小柿猫娘 ---------- */
+  (function catEgg() {
+    const avatar = $('#teamList .member img.owner-avatar');
+    const egg = $('#catEgg');
+    const bounce = egg && $('.cat-bounce', egg);
+    const bubble = egg && $('.cat-bubble', egg);
+    if (!avatar || !egg || !bounce || !bubble) return;
+
+    const cfg = SITE.catEgg || {};
+    const lines = Array.isArray(cfg.lines) ? cfg.lines : [];
+    const chance = typeof cfg.chance === 'number' ? cfg.chance : 0.55;
+    const minLines = Math.max(1, cfg.minLines || 1);
+    const maxLines = Math.max(minLines, cfg.maxLines || minLines);
+    const duration = cfg.duration || 2800;
+    const bottomGap = typeof cfg.bottomGap === 'number' ? cfg.bottomGap : -4;
+    const tapWindow = cfg.tapWindow || 2000;
+
+    const audio = new Audio('assets/audio/ya1.mp3');
+    audio.preload = 'auto';
+    function play() {
+      try {
+        audio.currentTime = 0;
+        const p = audio.play();
+        if (p && p.catch) p.catch(function () {});
+      } catch (e) { /* 浏览器拦截播放时保持动画正常 */ }
+    }
+
+    let visible = false, hits = 0, hitTimer = null;
+    let bubbleTimer = null, hideTimer = null, snapTimer = null, dragRAF = 0;
+    let side = 'left', dragging = false, pointerId = null, moved = false;
+    let startX = 0, startY = 0, baseX = 0, baseY = 0, suppressClick = false;
+    let posX = 16, posY = 0, catW = 180, catH = 180, lastX = 0, lastY = 0;
+
+    function measure() { catW = egg.offsetWidth; catH = egg.offsetHeight; }
+    function edgeX(which) {
+      const gap = window.innerWidth <= 620 ? 12 : 16;
+      return which === 'right' ? Math.max(gap, window.innerWidth - catW - gap) : gap;
+    }
+    function baseTop() { return Math.max(0, window.innerHeight - catH - bottomGap); }
+    /* 仅用 transform 定位，拖动与吸附都走合成层，不触发逐帧重排 */
+    function place(x, y) {
+      posX = x; posY = y;
+      egg.style.transform = 'translate3d(' + Math.round(x) + 'px,' + Math.round(y) + 'px,0)';
+    }
+    function snap(which, animate) {
+      side = which;
+      egg.classList.toggle('side-right', which === 'right');
+      clearTimeout(snapTimer);
+      if (animate) {
+        egg.classList.add('snapping');
+        snapTimer = setTimeout(function () { egg.classList.remove('snapping'); }, 560);
+      } else {
+        egg.classList.remove('snapping');
+      }
+      place(edgeX(which), baseTop());
+    }
+    function hideBubble() {
+      clearTimeout(bubbleTimer);
+      bubble.classList.remove('show');
+    }
+    function showBubble() {
+      hideBubble();
+      if (!lines.length || Math.random() > chance) return;
+      const count = Math.min(lines.length, minLines + Math.floor(Math.random() * (maxLines - minLines + 1)));
+      const pool = lines.slice(), picked = [];
+      for (let i = 0; i < count; i++) {
+        picked.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
+      }
+      bubble.innerHTML = picked.map(function (t) { return '<p>' + esc(t) + '</p>'; }).join('');
+      bubble.classList.add('show');
+      bubbleTimer = setTimeout(hideBubble, duration);
+    }
+    function poke() {
+      bounce.classList.remove('squish');
+      void bounce.offsetWidth;                       // 同步重播，避免 rAF 被节流时丢动画
+      bounce.classList.add('squish');
+      play();
+      showBubble();
+    }
+    function summon() {
+      clearTimeout(hideTimer);
+      hideBubble();
+      const notice = document.getElementById('oldServerNotice');
+      if (notice) notice.classList.remove('show');   // 避免与左下角旧服公告重叠
+      measure();
+      snap(side, false);
+      egg.classList.remove('show', 'hide');
+      void egg.offsetWidth;                          // 同步重排后加类，保证立刻出现
+      egg.classList.add('show');
+      visible = true;
+    }
+    function dismiss() {
+      visible = false;
+      hideBubble();
+      egg.classList.remove('show', 'snapping', 'dragging');
+      egg.classList.add('hide');
+      hideTimer = setTimeout(function () { egg.classList.remove('hide'); }, 360);
+    }
+
+    /* 用 pointerdown 计数：快速连点不会被原生图片拖拽或文本选中吞掉 */
+    avatar.addEventListener('pointerdown', function (e) {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      e.preventDefault();
+      avatar.classList.remove('tap');
+      void avatar.offsetWidth;
+      avatar.classList.add('tap');
+      hits++;
+      clearTimeout(hitTimer);
+      hitTimer = setTimeout(function () { hits = 0; }, tapWindow);
+      if (hits >= 3) {
+        hits = 0; clearTimeout(hitTimer);
+        visible ? dismiss() : summon();              // 三连点切换显示/收回
+      }
+    });
+
+    /* 拖拽：按下并移动超过阈值才算拖拽，否则视为摸头点击 */
+    egg.addEventListener('pointerdown', function (e) {
+      if (!visible || (e.pointerType === 'mouse' && e.button !== 0)) return;
+      dragging = true; moved = false; pointerId = e.pointerId;
+      startX = e.clientX; startY = e.clientY;
+      baseX = posX; baseY = posY;
+      lastX = posX; lastY = posY;
+      try { egg.setPointerCapture(pointerId); } catch (e) { /* 合成事件无活动指针时忽略 */ }
+      egg.classList.remove('snapping');
+    });
+    egg.addEventListener('pointermove', function (e) {
+      if (!dragging || e.pointerId !== pointerId) return;
+      const dx = e.clientX - startX, dy = e.clientY - startY;
+      if (!moved && Math.hypot(dx, dy) > 6) {
+        moved = true;
+        egg.classList.add('dragging');               // 停止晃动 + 保持压缩直到释放
+        hideBubble();
+        play();                                      // 刚开始拖动时发出声音
+      }
+      if (!moved) return;
+      lastX = Math.min(Math.max(0, baseX + dx), window.innerWidth - catW);
+      lastY = Math.min(Math.max(-catH * .3, baseY + dy), window.innerHeight - 24);
+      if (!dragRAF) dragRAF = requestAnimationFrame(function () {
+        dragRAF = 0;
+        place(lastX, lastY);
+      });
+    });
+    function endDrag(e) {
+      if (!dragging || e.pointerId !== pointerId) return;
+      dragging = false; pointerId = null;
+      cancelAnimationFrame(dragRAF); dragRAF = 0;
+      egg.classList.remove('dragging');              // 释放后恢复晃动与弹回
+      if (moved) {
+        place(lastX, lastY);
+        play();                                      // 放下时发出声音
+        snap(posX + catW / 2 < window.innerWidth / 2 ? 'left' : 'right', true);
+        suppressClick = true;
+        setTimeout(function () { suppressClick = false; }, 80);
+      }
+      moved = false;
+    }
+    egg.addEventListener('pointerup', endDrag);
+    egg.addEventListener('pointercancel', endDrag);
+    window.addEventListener('pointerup', endDrag);   // 指针捕获异常丢失时兜底，避免卡在拖拽态
+    window.addEventListener('pointercancel', endDrag);
+    egg.addEventListener('click', function () {
+      if (suppressClick) { suppressClick = false; return; }
+      if (visible) poke();
+    });
+    egg.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (visible) poke(); }
+    });
+    window.addEventListener('resize', function () {
+      measure();
+      if (visible && !dragging) snap(side, false);
+    });
   })();
 })();
 </script>
